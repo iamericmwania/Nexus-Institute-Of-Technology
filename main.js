@@ -1,3 +1,4 @@
+// 1. Mobile navigation toggle
 const menuBtn = document.getElementById("menuBtn");
 const navLinks = document.getElementById("navLinks");
 
@@ -7,6 +8,7 @@ if (menuBtn && navLinks) {
   });
 }
 
+// 2. Hero slide switcher (index.html)
 const slides = [
   {
     eyebrow: "LEARN · INNOVATE · EXCEL",
@@ -56,12 +58,11 @@ if (prevSlide && nextSlide) {
   });
 }
 
+// 3. Footer quick .edu + password check
 const quickCheckForm = document.getElementById("quickCheckForm");
-
 if (quickCheckForm) {
   quickCheckForm.addEventListener("submit", (event) => {
     event.preventDefault();
-
     const email = document
       .getElementById("checkEmail")
       .value.trim()
@@ -74,23 +75,21 @@ if (quickCheckForm) {
       result.textContent = "Refused: Email must end with .edu";
       return;
     }
-
     if (password.length < 6) {
       result.style.color = "#fca5a5";
       result.textContent = "Refused: Password must be at least 6 characters.";
       return;
     }
-
     result.style.color = "#86efac";
     result.textContent = "Accepted: Valid .edu email and password.";
   });
 }
-const admissionForm = document.getElementById("admissionForm");
 
+// 4. Admissions form check (admissions.html)
+const admissionForm = document.getElementById("admissionForm");
 if (admissionForm) {
   admissionForm.addEventListener("submit", (event) => {
     event.preventDefault();
-
     const name = document.getElementById("applicantName").value.trim();
     const program = document.getElementById("programSelect").value;
     const mode = document.getElementById("studyMode").value;
@@ -101,9 +100,91 @@ if (admissionForm) {
       status.textContent = "Please enter your full name and select a program.";
       return;
     }
-
     status.style.color = "#15803d";
     status.textContent = `Application received for ${name} (${program} — ${mode}).`;
     admissionForm.reset();
+  });
+}
+
+// 5. Standalone login pages redirect handler (pages/login/*.html)
+const portalForms = document.querySelectorAll(".portal-login-form");
+portalForms.forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const portalName = form.dataset.portalName || "NIT Portal";
+    const redirectUrl = form.dataset.redirect;
+    const email = form
+      .querySelector(".portal-email")
+      .value.trim()
+      .toLowerCase();
+    const password = form.querySelector(".portal-pass").value;
+    const roleField = document.getElementById("staffRole");
+    const role = roleField ? roleField.value : portalName;
+    const feedback = form.parentElement.querySelector(".portal-feedback");
+
+    if (!email.endsWith(".edu")) {
+      feedback.style.color = "#b91c1c";
+      feedback.textContent = "Refused: Email must end with .edu";
+      return;
+    }
+    if (password.length < 6) {
+      feedback.style.color = "#b91c1c";
+      feedback.textContent = "Refused: Password must be at least 6 characters.";
+      return;
+    }
+
+    sessionStorage.setItem("nitUserEmail", email);
+    sessionStorage.setItem("nitUserRole", role);
+
+    feedback.style.color = "#15803d";
+    feedback.textContent = `Accepted: Redirecting to ${portalName}...`;
+
+    if (redirectUrl) {
+      setTimeout(() => {
+        window.location.href = redirectUrl;
+      }, 600);
+    }
+  });
+});
+
+// 6. Active user banner on authorized portal pages (students.html, staff.html, odel.html)
+const activeUserBanner = document.getElementById("activeUserBanner");
+if (activeUserBanner) {
+  const savedEmail = sessionStorage.getItem("nitUserEmail") || "guest@nit.edu";
+  const savedRole = sessionStorage.getItem("nitUserRole") || "Authorized User";
+  activeUserBanner.textContent = `Signed in as ${savedEmail} (${savedRole})`;
+}
+
+// 7. Library search filter (library.html)
+const librarySearch = document.getElementById("librarySearch");
+if (librarySearch) {
+  librarySearch.addEventListener("input", () => {
+    const query = librarySearch.value.trim().toLowerCase();
+    document.querySelectorAll("#libraryGrid .resource-card").forEach((card) => {
+      const text = (card.textContent + " " + card.dataset.topic).toLowerCase();
+      card.style.display = text.includes(query) ? "block" : "none";
+    });
+  });
+}
+
+// 8. Explore NIT category filter (explorenit.html)
+const filterButtons = document.querySelectorAll(".filter-btn");
+if (filterButtons.length > 0) {
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const category = btn.dataset.filter;
+      document
+        .querySelectorAll("#exploreGrid .explore-card")
+        .forEach((card) => {
+          card.style.display =
+            category === "all" || card.dataset.category === category
+              ? "block"
+              : "none";
+        });
+    });
   });
 }
