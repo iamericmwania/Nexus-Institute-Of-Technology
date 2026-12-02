@@ -85,3 +85,25 @@ if (quickCheckForm) {
     result.textContent = "Accepted: Valid .edu email and password.";
   });
 }
+const admissionForm = document.getElementById("admissionForm");
+
+if (admissionForm) {
+  admissionForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const name = document.getElementById("applicantName").value.trim();
+    const program = document.getElementById("programSelect").value;
+    const mode = document.getElementById("studyMode").value;
+    const status = document.getElementById("admissionStatus");
+
+    if (name.length < 2 || !program) {
+      status.style.color = "#b91c1c";
+      status.textContent = "Please enter your full name and select a program.";
+      return;
+    }
+
+    status.style.color = "#15803d";
+    status.textContent = `Application received for ${name} (${program} — ${mode}).`;
+    admissionForm.reset();
+  });
+}
